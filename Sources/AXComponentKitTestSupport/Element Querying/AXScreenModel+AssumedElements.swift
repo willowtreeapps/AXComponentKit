@@ -6,18 +6,14 @@ import XCTest
 public extension AXScreen {
     /// Fetches an `XCUIElement` represented by the given `KeyPath`.
     ///
-    /// This element is assumed to exist, therefore no guarantees are made
-    /// about the existence of the element on screen. For most use cases,
-    /// prefer `element(_:timeout:file:line)` as it gives you assurances
-    /// about the existence of the element before returning.
+    /// This lookup does not check existence. For most use cases,
+    /// prefer `element(_:timeout:file:line:)` to wait for existence first.
     ///
     /// - Parameters:
     ///   - path:
     ///         `KeyPath` relative to `Self` that identifies an `AXComponent`
-    ///   - file:
-    ///         The file to present an error in if a failure occurs.
-    ///   - line:
-    ///         The line number to present an error on if a failure occurs.
+    ///   - file: Unused. Retained for source compatibility.
+    ///   - line: Unused. Retained for source compatibility.
     /// - Returns:
     ///     A resolved `XCUIElement` with no guarantees about its existence
     static func assumedElement(
@@ -34,20 +30,16 @@ public extension AXScreen {
     /// Fetches an `XCUIElement` represented by the given `KeyPath`
     /// which matches the given dynamic value.
     ///
-    /// The returned element is assumed to exist, therefore no guarantees are made
-    /// about the existence of the element on screen. For most use cases,
-    /// prefer `element(_:value:timeout:)` as it gives you assurances
-    /// about the existence of the element before returning.
+    /// This lookup does not check existence. For most use cases,
+    /// prefer `element(_:value:timeout:file:line:)` to wait for existence first.
     ///
     /// - Parameters:
     ///   - path:
     ///         `KeyPath` relative to `Self` that identifies an `AXDynamicComponent`
     ///   - value:
     ///         The dynamic value to use while resolving the component
-    ///   - file:
-    ///         The file to present an error in if a failure occurs.
-    ///   - line:
-    ///         The line number to present an error on if a failure occurs.
+    ///   - file: Unused. Retained for source compatibility.
+    ///   - line: Unused. Retained for source compatibility.
     /// - Returns:
     ///     A resolved `XCUIElement` with no guarantees about its existence
     static func assumedElement<Value>(
@@ -71,10 +63,8 @@ public extension AXScreen {
     ///         An `AXDynamicComponent` to resolve
     ///   - value:
     ///         The dynamic value to use while resolving the component
-    ///   - file:
-    ///         The file to present an error in if a failure occurs.
-    ///   - line:
-    ///         The line number to present an error on if a failure occurs.
+    ///   - file: Unused. Retained for source compatibility.
+    ///   - line: Unused. Retained for source compatibility.
     /// - Returns:
     ///     A resolved `XCUIElement` with no guarantees about its existence
     static func assumedElement<Value>(

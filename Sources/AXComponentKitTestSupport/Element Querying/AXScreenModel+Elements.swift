@@ -12,10 +12,9 @@ public extension AXScreen {
     /// is a common source of flaky test failures due to laggy interactions in slow execution
     /// environments, such as a virtual instance in a CI pipeline.
     ///
-    /// ```
-    /// // Fetch an imaginary cell at row 20
-    /// let cell = try await ExampleScreen.element(\.exampleCell, value: 20)
-    /// cell.tap()
+    /// ```swift
+    /// let button = try await ExampleScreen.element(\.submitButton)
+    /// button.tap()
     /// ```
     ///
     /// - Parameters:
@@ -53,15 +52,13 @@ public extension AXScreen {
     /// is a common source of flaky test failures due to laggy interactions in slow execution
     /// environments, such as a virtual instance in a CI pipeline.
     ///
-    /// ```
-    /// // Fetch an imaginary cell at row 20
-    /// let cell = try await ExampleScreen.element(\.exampleCell, value: 20)
-    /// cell.tap()
+    /// ```swift
+    /// let list = try await ExampleScreen.element(\.table)
     /// ```
     ///
     /// - Parameters:
     ///   - path:
-    ///         `KeyPath` relative to `Self` that identifies an `AXComponent`
+    ///         `KeyPath` relative to `Self` that identifies an `AXScrollView`.
     ///   - timeout:
     ///         Duration of time that this call should wait for the element to come into existence.
     ///         The default is 10 seconds.

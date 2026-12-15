@@ -7,12 +7,12 @@ public enum AXAutomation {
     /// Whether the app was launched by an AXComponentKit test runner.
     public static let isActive = ProcessInfo.processInfo.arguments.contains(runnerArgument)
 
-    /// Suppresses animations across UIKit, Core Animation, and SwiftUI
-    /// when the automation runner is active. No-op in production.
+    /// Disables UIKit animations and speeds up Core Animation when the
+    /// AXComponentKit runner argument is present. Plain launches are unaffected.
     ///
     /// Call this from `AppDelegate.application(_:didFinishLaunchingWithOptions:)`
-    /// or from your SwiftUI `App.init()` for UIKit/hybrid apps. For pure SwiftUI
-    /// apps, prefer the `.automationOptimized()` view modifier instead.
+    /// or `App.init()` in UIKit and hybrid apps. For SwiftUI apps, prefer
+    /// `.automationOptimized()`, which also disables SwiftUI transaction animations.
     @MainActor
     public static func suppressAnimationsIfNeeded() {
         guard isActive else { return }

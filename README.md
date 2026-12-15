@@ -1,6 +1,6 @@
 # AXComponentKit
 
-A modular, protocol-oriented UI testing framework for iOS that works in concert with XCTest. AXComponentKit provides typed screen models, composable navigation, and element querying abstractions that make UI tests more reliable, readable, and maintainable.
+A modular, protocol-oriented UI testing framework for iOS and macOS that works with XCTest. AXComponentKit provides typed screen models, composable navigation, and element queries that make UI tests more reliable, readable, and maintainable.
 
 ## Features
 
@@ -9,11 +9,11 @@ A modular, protocol-oriented UI testing framework for iOS that works in concert 
 - **Element querying** — type-safe element lookup with guaranteed-existence, assumed-existence, and first-match-by-prefix variants
 - **Tab bar navigation** — protocol-based tab switching with `AXTabBarNavigable`
 - **Scroll-to-element** — directional scroll helpers with timeout and failure reporting
-- **Animation suppression** — automatic UIKit, Core Animation, and SwiftUI animation disabling for test runs
+- **Animation suppression** — reduce UIKit, Core Animation, and SwiftUI animations during test runs
 - **`@AXScreen` macro** — optional syntactic sugar that auto-generates `screenIdentifier` from type names
 - **Swift 6 ready** — full strict concurrency compliance
 
-## Installing 2.0.0
+## Installation
 
 AXComponentKit is distributed as a Swift Package with three products:
 
@@ -27,7 +27,7 @@ dependencies: [
 |---------|---------|---------|
 | `AXComponentKit` | Screen models, components, view modifiers | App target |
 | `AXComponentKitTestSupport` | Navigators, element queries, test helpers | UI test target |
-| `AXComponentKitMacroSupport` | `@AXScreen` macro (optional, adds swift-syntax) | Any target that compiles macro-based screen models |
+| `AXComponentKitMacroSupport` | Optional `@AXScreen` macro (depends on `swift-syntax`) | Any target that compiles macro-based screen models |
 
 ## Quick Start
 
@@ -45,9 +45,9 @@ struct LoginScreen {
 }
 ```
 
-If your app and tests import a shared module, declare the screen and its components `public` (or `package` within a package). For these screens, `@AXScreen` generates a matching `screenIdentifier` and an accessible `init()` when all stored properties have defaults and the struct declares no initializer. Supply your own `init()` for custom setup.
+To share a model across modules, declare the struct and its components `public` (or `package` within one package). `@AXScreen` matches that access level on the generated `screenIdentifier` and generates a matching `init()` when all stored properties have defaults and the struct declares no initializer.
 
-Names like `Login2FA` become `login-2-fa`. Use `@AXScreen(identifier: "login")` to pin the identifier to a string literal.
+`Login2FA` becomes `login-2-fa` and `Screen23` becomes `screen-23`. Use `@AXScreen(identifier: "login")` to pin the identifier to a string literal.
 
 Without the macro:
 
@@ -90,7 +90,7 @@ extension AXScreenNavigator where Source == LoginScreen {
         line: UInt = #line
     ) async throws -> AXScreenNavigator<HomeScreen> {
         try await navigate(file: file, line: line) { screen in
-            try await screen.tap(\.submitButton)
+            try await screen.tap(\.submitButton, file: file, line: line)
         }
     }
 }
@@ -166,7 +166,7 @@ try await CatalogScreen.element(\.categoryCard, value: "electronics")
 try await CatalogScreen.element(\.itemRow, value: 42)
 ```
 
-When the value may be nil (e.g. during loading states), pass an optional to suppress the identifier entirely:
+Pass an optional value to omit the identifier when the value is `nil`, such as during loading.
 
 ```swift
 Text(item.name)
@@ -194,15 +194,9 @@ try await CatalogScreen.tapFirst(anyOf: \.categoryCard)
 try await CatalogScreen.tapFirst(anyOf: \.categoryCard, prefix: "featured")
 ```
 
-First-match queries include the underscore separating the component name and value. A query for `card` matches `card_1` and skips `card-detail_1`. Use a nonempty prefix for first-match queries. If the component and custom prefixes are both empty, the query throws. Use an exact lookup for a value that resolves to an identifier without a separator.
+First-match queries include the `_` separator, so querying `card` matches `card_1` and skips `card-detail_1`. Either the component prefix or the custom prefix must be nonempty, or the query throws. For identifiers without a separator, use `element(_:value:)`.
 
 Custom types can conform to `AXIdentifierConvertible` (or its refinement `AXDynamicValue`) for use as dynamic values.
-
-## Upgrading from 1.x
-
-Version 2.0 raises the minimum to Swift 6, Xcode 16, and iOS 16 (or macOS 13). It also changes navigation and dynamic component APIs. See the [2.0 migration guide](MIGRATION.md) before updating an existing project.
-
-See the [changelog](CHANGELOG.md) for the full 2.0 summary.
 
 ## Capability Protocols
 
@@ -219,6 +213,10 @@ extension AXScreenNavigator where Source: DismissibleScreen {
     }
 }
 ```
+
+## Upgrading from 1.x
+
+Version 2.0 requires Swift 6, Xcode 16+, and iOS 16+ or macOS 13+. It updates the navigation and dynamic component APIs. See [MIGRATION.md](MIGRATION.md) for upgrade steps and [CHANGELOG.md](CHANGELOG.md) for the full list of changes.
 
 ## Documentation
 

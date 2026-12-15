@@ -4,9 +4,10 @@ import Foundation
 /// as part of an automation identifier.
 ///
 /// Conform custom types to this protocol to use them as the `Value`
-/// parameter of `AXDynamicComponent`. Standard library types like
-/// `String`, `Int`, and `UInt` already conform.
+/// parameter of `AXDynamicComponent`. `String`, `Substring`, `Int`, `UInt`,
+/// and their signed and unsigned 8-, 16-, 32-, and 64-bit variants conform by default.
 public protocol AXIdentifierConvertible: Sendable {
+    /// The string representation appended to a dynamic component's prefix.
     var automationIdentifier: String { get }
 }
 

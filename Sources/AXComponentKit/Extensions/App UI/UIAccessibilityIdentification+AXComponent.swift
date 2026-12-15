@@ -3,7 +3,7 @@ import UIKit
 
 @MainActor
 public extension UIAccessibilityIdentification {
-    /// Allows a UIView to be assigned an automation component
+    /// Gets or sets the accessibility identifier as an `AXComponent`.
     var automationComponent: AXComponent {
         get {
             AXComponent(stringLiteral: accessibilityIdentifier ?? "")

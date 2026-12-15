@@ -1,14 +1,13 @@
 import Foundation
 
-/// Defines a logical screen that acts as a page model during testing
+/// A screen model grouping the automation components for one screen of UI.
 ///
-/// AXScreen provides a lightweight definition for what constitutes a "screen"
-/// worth of content. Each screen has an identifier to help assist with navigation
-/// while running tests.
+/// Each screen provides a unique `screenIdentifier` used by UI tests and
+/// navigators to verify that the screen is visible.
 public protocol AXScreen: Sendable {
-    /// Screen must be generically instantiable
+    /// Creates an instance of the screen model for resolving component key paths.
     init()
 
-    /// Unique identifier attached to the screen to ensure that it is visible while navigating.
+    /// A unique accessibility identifier attached to the screen's root view.
     static var screenIdentifier: String { get }
 }

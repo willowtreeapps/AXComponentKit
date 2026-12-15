@@ -1,16 +1,16 @@
 import Foundation
 
-/// Defines a generic means of making any type not
-/// supported by default into a value compatible with
-/// `AXDynamicComponent`
+/// A refinement of `AXIdentifierConvertible` for custom types used as
+/// `AXDynamicComponent` values.
 ///
-/// Here's an example where `UUID` is being extended
-/// to support `AXDynamicValue`:
-/// ```
-/// extension UUID: AXDynamicValue {
-///     var automationDynamicValue: String {
-///         uuidString
-///     }
+/// New types can conform directly to `AXIdentifierConvertible`. Existing types
+/// conforming to `AXDynamicValue` remain supported as long as they are `Sendable`.
+///
+/// ```swift
+/// enum Category: String, AXDynamicValue {
+///     case electronics, books
+///
+///     var automationDynamicValue: String { rawValue }
 /// }
 /// ```
 public protocol AXDynamicValue: AXIdentifierConvertible {

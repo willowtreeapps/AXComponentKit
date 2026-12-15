@@ -12,15 +12,14 @@ public extension AXScreen {
     /// is a common source of flaky test failures due to laggy interactions in slow execution
     /// environments, such as a virtual instance in a CI pipeline.
     ///
-    /// ```
-    /// // Fetch an imaginary cell at row 20
-    /// let cell = try await ExampleScreen.element(\.exampleCell, value: 20)
-    /// cell.tap()
+    /// ```swift
+    /// let tab = try await FirstTabScreen.element(\.second)
+    /// tab.tap()
     /// ```
     ///
     /// - Parameters:
     ///   - path:
-    ///         `KeyPath` relative to `Self` that identifies an `AXComponent`
+    ///         `KeyPath` relative to `Self` that identifies an `AXTabComponent`.
     ///   - timeout:
     ///         Duration of time that this call should wait for the element to come into existence.
     ///         The default is 10 seconds.
@@ -45,34 +44,12 @@ public extension AXScreen {
         return tabItem
     }
 
-    /// Fetches an `XCUIElement` represented by the given `KeyPath`.
+    /// Fetches the tab bar button represented by `path` without waiting for it to exist.
     ///
-    /// This element is assumed to exist, therefore no guarantees are made
-    /// about the existence of the element on screen. For example, one might use this
-    /// to reference an offscreen element and scroll in a direction until that element
-    /// comes into existence.
+    /// For most use cases, prefer `element(_:timeout:file:line:)` to wait for existence first.
+    /// The `file` and `line` arguments are unused and retained for source compatibility.
     ///
-    /// For most use cases, prefer `element(_:timeout:file:line)` as it gives you
-    /// assurances about the existence of the element before returning.
-    ///
-    /// ```
-    /// let button = ExampleScreen.assumedElement(\.exampleButton)
-    /// while !button.exists {
-    ///     XCUIApplication().scroll(byDeltaX: 0, deltaY: 100)
-    /// }
-    /// ```
-    ///
-    /// - Parameters:
-    ///   - path:
-    ///         `KeyPath` relative to `Self` that identifies an `AXComponent`
-    ///   - file:
-    ///         The file to present an error in if a failure occurs.
-    ///         The default is the filename of the test case where you call this function.
-    ///   - line:
-    ///         The line number to present an error on if a failure occurs.
-    ///         The default is the line number of the test case where you call this function.
-    /// - Returns:
-    ///     A resolved `XCUIElement` with no guarantees about its existence
+    /// - Returns: The `XCUIElement` for the `AXTabComponent` at `path`, with no guarantee of existence.
     static func assumedElement<Screen>(
         _ path: KeyPath<Self, AXTabComponent<Screen>>,
         file _: StaticString = #file,

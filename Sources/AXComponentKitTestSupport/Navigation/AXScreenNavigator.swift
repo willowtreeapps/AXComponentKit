@@ -37,7 +37,7 @@ public struct AXScreenNavigator<Source> where Source: AXScreen {
     ///   - to:
     ///         The type of the `AXScreen` being navigated to
     ///   - timeout:
-    ///         Duration of time that this call should wait for the element to come into existence.
+    ///         Duration to wait for each screen (source and destination) to appear.
     ///         The default is 10 seconds.
     ///   - file:
     ///         The file to present an error in if a failure occurs.
@@ -72,7 +72,7 @@ public struct AXScreenNavigator<Source> where Source: AXScreen {
     ///
     /// - Parameters:
     ///   - timeout:
-    ///         Duration of time that this call should wait for the element to come into existence.
+    ///         Duration to wait for each screen (source and destination) to appear.
     ///         The default is 10 seconds.
     ///   - file:
     ///         The file to present an error in if a failure occurs.

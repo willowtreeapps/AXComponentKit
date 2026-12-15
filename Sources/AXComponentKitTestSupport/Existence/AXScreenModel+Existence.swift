@@ -14,7 +14,7 @@ public extension AXScreen {
     ///
     /// - Parameters:
     ///   - timeout:
-    ///         Duration of time that this call should wait for the element to come into existence.
+    ///         Duration to wait for the screen to appear.
     ///         The default is 10 seconds.
     ///   - message:
     ///         Optional custom message to display as the failure description

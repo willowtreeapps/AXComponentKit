@@ -15,9 +15,8 @@ extension AXDynamicComponent {
 
 @MainActor
 public extension AXScreen {
-    /// Returns the first element whose accessibility identifier begins with the dynamic
-    /// component's prefix, regardless of the specific value suffix. Waits for existence
-    /// before returning.
+    /// Waits for and returns the first element whose accessibility identifier
+    /// begins with the component's nonempty prefix followed by `_`.
     ///
     /// Use when the exact dynamic value is not known at test time — for example, tapping
     /// the first item in a list of server-returned cards or rows.
@@ -52,9 +51,8 @@ public extension AXScreen {
         try await firstElement(anyOf: path, prefix: "", timeout: timeout, file: file, line: line)
     }
 
-    /// Taps the first element whose accessibility identifier begins with the dynamic
-    /// component's prefix, regardless of the specific value suffix. Waits for existence
-    /// before tapping.
+    /// Waits for and taps the first element whose accessibility identifier
+    /// begins with the component's nonempty prefix followed by `_`.
     ///
     /// Use when the exact dynamic value is not known at test time — for example, tapping
     /// the first item in a list of server-returned cards or rows.
@@ -85,13 +83,12 @@ public extension AXScreen {
         element.tap()
     }
 
-    /// Returns the first element whose accessibility identifier begins with the
-    /// prefixed dynamic component's identifier prefix, regardless of the specific
-    /// value suffix. Waits for existence before returning.
+    /// Waits for and returns the first element whose accessibility identifier
+    /// begins with the combined `{prefix}-{componentPrefix}_` prefix.
     ///
-    /// Use when the writer-side view modifier applied a custom prefix via
-    /// `automationComponent(_:value:prefix:)` and the exact dynamic value is
-    /// not known at test time.
+    /// Use this when the `automationComponent(_:value:prefix:)` view modifier
+    /// supplies a custom prefix and the exact value is unknown at test time.
+    /// Empty prefix parts are omitted. The query throws if both are empty.
     ///
     /// ```swift
     /// let card = try await CatalogScreen.firstElement(anyOf: \.categoryCard, prefix: "featured")
@@ -102,7 +99,7 @@ public extension AXScreen {
     ///   - path:
     ///         `KeyPath` relative to `Self` that identifies an `AXDynamicComponent`
     ///   - prefix:
-    ///         The custom prefix that was supplied to the writer-side view modifier.
+    ///         The custom prefix supplied to the `automationComponent(_:value:prefix:)` view modifier.
     ///   - timeout:
     ///         Duration of time that this call should wait for the element to come into existence.
     ///         The default is 10 seconds.
@@ -113,8 +110,7 @@ public extension AXScreen {
     ///         The line number to present an error on if a failure occurs.
     ///         The default is the line number of the test case where you call this function.
     /// - Returns:
-    ///         The first `XCUIElement` whose identifier begins with the prefixed component prefix,
-    ///         guaranteed to exist when this function returns.
+    ///         The first matching `XCUIElement`, guaranteed to exist when this function returns.
     @discardableResult
     static func firstElement<Value>(
         anyOf path: KeyPath<Self, AXDynamicComponent<Value>>,
@@ -133,9 +129,9 @@ public extension AXScreen {
         return try element.awaitingExistence(timeout: timeout, message, file: file, line: line)
     }
 
-    /// Taps the first element whose accessibility identifier begins with the
-    /// prefixed dynamic component's identifier prefix, regardless of the specific
-    /// value suffix. Waits for existence before tapping.
+    /// Waits for and taps the first element whose accessibility identifier
+    /// begins with the combined `{prefix}-{componentPrefix}_` prefix.
+    /// Empty prefix parts are omitted. The query throws if both are empty.
     ///
     /// ```swift
     /// try await CatalogScreen.tapFirst(anyOf: \.categoryCard, prefix: "featured")
@@ -145,7 +141,7 @@ public extension AXScreen {
     ///   - path:
     ///         `KeyPath` relative to `Self` that identifies an `AXDynamicComponent`
     ///   - prefix:
-    ///         The custom prefix that was supplied to the writer-side view modifier.
+    ///         The custom prefix supplied to the `automationComponent(_:value:prefix:)` view modifier.
     ///   - timeout:
     ///         Duration of time that this call should wait for the element to come into existence.
     ///         The default is 10 seconds.

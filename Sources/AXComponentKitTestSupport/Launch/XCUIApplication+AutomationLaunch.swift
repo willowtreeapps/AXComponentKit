@@ -2,8 +2,8 @@ import AXComponentKit
 import XCTest
 
 public extension XCUIApplication {
-    /// Returns a new `XCUIApplication` pre-configured with AXComponentKit's
-    /// launch arguments for animation suppression and test optimization.
+    /// Returns a new `XCUIApplication` configured with AXComponentKit's
+    /// runner launch argument for animation suppression.
     static func automationConfigured() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += [AXAutomation.runnerArgument]

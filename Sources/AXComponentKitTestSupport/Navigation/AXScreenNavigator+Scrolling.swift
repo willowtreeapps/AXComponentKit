@@ -2,6 +2,7 @@ import AXComponentKit
 import Foundation
 import XCTest
 
+/// The direction in which to scroll a scroll view.
 public enum ScrollDirection {
     case up
     case down
@@ -20,7 +21,7 @@ public extension AXScreenNavigator {
     ///   - elementPath:
     ///         `KeyPath` relative to `Source` that identifies an `AXComponent`
     ///   - path:
-    ///         The key path that identifies an `AXScrollView` which contains `element`
+    ///         Key path to the `AXScrollView` containing the target element.
     ///   - timeout:
     ///         Duration of time that this call should wait for the element to come into existence.
     ///         The default is 30 seconds.
@@ -52,7 +53,7 @@ public extension AXScreenNavigator {
     ///   - value:
     ///         The dynamic value to use while resolving the component
     ///   - path:
-    ///         The key path that identifies an `AXScrollView` which contains `element`
+    ///         Key path to the `AXScrollView` containing the target element.
     ///   - timeout:
     ///         Duration of time that this call should wait for the element to come into existence.
     ///         The default is 30 seconds.

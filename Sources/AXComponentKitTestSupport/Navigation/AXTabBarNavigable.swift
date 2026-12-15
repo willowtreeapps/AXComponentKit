@@ -1,6 +1,7 @@
 import AXComponentKit
 import Foundation
 
+/// A capability protocol for screens that can navigate via a tab bar.
 public protocol AXTabBarNavigable {}
 
 public extension AXScreenNavigator where Source: AXTabBarNavigable {
@@ -9,9 +10,9 @@ public extension AXScreenNavigator where Source: AXTabBarNavigable {
     ///
     /// - Parameters:
     ///   - path:
-    ///         `KeyPath` relative to `Self` that identifies an `AXTabComponent`
+    ///         `KeyPath` relative to `Source` that identifies an `AXTabComponent`.
     ///   - timeout:
-    ///         Duration of time that this call should wait for the element to come into existence.
+    ///         Duration to wait for the tab and each screen to appear.
     ///         The default is 10 seconds.
     ///   - file:
     ///         The file to present an error in if a failure occurs.
