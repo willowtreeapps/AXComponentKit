@@ -1,7 +1,7 @@
 # Navigator Fundamentals
 How tests move from one place to another
 
-``AXScreenNavigator`` is the foundational building block for handling navigation in a UI automation test. The navigator itself is generic and takes an ``AXScreen``, which acts as its source. Declaring a new navigator for the first tab screen in our sample app looks like this:
+``AXScreenNavigator`` handles navigation in a UI automation test. Its generic parameter is the source screen, a type that conforms to `AXScreen`. Here is a navigator starting at the first tab in the sample app.
 ```swift
 let navigator = AXScreenNavigator<FirstTabScreen>()
 ```

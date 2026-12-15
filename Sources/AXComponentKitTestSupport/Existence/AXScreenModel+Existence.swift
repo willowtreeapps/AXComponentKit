@@ -25,8 +25,7 @@ public extension AXScreen {
     ///   - line:
     ///         The line number to present an error on if a failure occurs.
     ///         The default is the line number of the test case where you call this function.
-    /// - Returns:
-    ///     A resolved `XCUIElement` with no guarantees about its existence
+    /// - Throws: An error if the screen does not appear before the timeout.
     static func exists(
         timeout: Measurement<UnitDuration> = .seconds(10),
         _ message: @autoclosure () -> String? = nil,

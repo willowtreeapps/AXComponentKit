@@ -95,9 +95,9 @@ public extension AXScreen {
     /// because iOS does not allow managing accessibility identifiers for
     /// the view in question (e.g., a tab bar item or navigation bar element).
     ///
-    /// - Parameters:
-    ///   - path:
-    ///         `KeyPath` relative to `Self` that identifies an `XCUIElement`
+    /// The key path starts at the screen model. This lookup does not check for
+    /// existence, so the caller's file and line are unused.
+    ///
     /// - Returns:
     ///     A resolved `XCUIElement` with no guarantees about its existence
     static func assumedElement(
