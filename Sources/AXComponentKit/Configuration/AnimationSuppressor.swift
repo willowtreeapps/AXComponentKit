@@ -4,19 +4,20 @@ import UIKit
 @MainActor
 final class AnimationSuppressor {
     static let shared = AnimationSuppressor()
-    private var isActivated = false
+    private var windowObserver: NSObjectProtocol?
 
     func activate() {
-        guard !isActivated else { return }
-        isActivated = true
+        guard windowObserver == nil else { return }
         UIView.setAnimationsEnabled(false)
-        NotificationCenter.default.addObserver(
+        windowObserver = NotificationCenter.default.addObserver(
             forName: UIWindow.didBecomeVisibleNotification,
             object: nil,
             queue: .main
         ) { notification in
             guard let window = notification.object as? UIWindow else { return }
-            window.layer.speed = 100
+            MainActor.assumeIsolated {
+                window.layer.speed = 100
+            }
         }
     }
 }

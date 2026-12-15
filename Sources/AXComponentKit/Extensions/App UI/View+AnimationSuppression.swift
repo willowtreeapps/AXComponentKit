@@ -4,8 +4,7 @@ public extension View {
     /// Suppresses animations across UIKit, Core Animation, and SwiftUI
     /// when the app is launched by an AXComponentKit test runner.
     ///
-    /// In production (when the runner flag is absent), this is a no-op
-    /// with zero runtime cost.
+    /// Without the runner flag, animations are unchanged.
     ///
     /// Apply this modifier at your app's root view:
     /// ```swift

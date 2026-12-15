@@ -1,5 +1,7 @@
+#if canImport(UIKit)
 import UIKit
 
+@MainActor
 public extension UIAccessibilityIdentification {
     /// Allows a UIView to be assigned an automation component
     var automationComponent: AXComponent {
@@ -11,3 +13,4 @@ public extension UIAccessibilityIdentification {
         }
     }
 }
+#endif

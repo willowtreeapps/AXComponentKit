@@ -5,9 +5,7 @@ public enum AXAutomation {
     package static let runnerArgument = "-AXComponentKitRunnerActive"
 
     /// Whether the app was launched by an AXComponentKit test runner.
-    public static var isActive: Bool {
-        ProcessInfo.processInfo.arguments.contains(runnerArgument)
-    }
+    public static let isActive = ProcessInfo.processInfo.arguments.contains(runnerArgument)
 
     /// Suppresses animations across UIKit, Core Animation, and SwiftUI
     /// when the automation runner is active. No-op in production.
