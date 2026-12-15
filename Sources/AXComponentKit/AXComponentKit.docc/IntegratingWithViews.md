@@ -1,18 +1,16 @@
 # Integrating With Views
 
-How to integrate AXComponentKit with SwiftUI ~and UIKit~
+How to integrate AXComponentKit with SwiftUI
 
 ## Overview
 
-Screen models and navigator extensions are wonderful tools, but the view hierarchy of your application needs to be associated with the components in their relevant screen models for all of the pieces to work together. Fortunately, AXComponentKit makes this just as easy as assigning accessibility identifiers. 
+Associate views in your app with their screen models and components using AXComponentKit's view modifiers.
 
-> Note: AXComponentKit was built with SwiftUI in mind, but all of the view modifiers presented in this guide are philosophically compatible with UIKit. More work is required to see the UIKit variants of these view modifiers come to life.
+> Note: This guide covers SwiftUI view modifiers. For UIKit views, `UIAccessibilityIdentification` provides an `automationComponent` property for static `AXComponent` values.
 
 ## Screen Identifiers
 
-Screens are an interesting case, so let's get those out of the way up front. In SwiftUI, the lines between "views" and "screens" are a bit more blurry than in UIKit. In SwiftUI, we suggest using your best judgement to figure out what part of your hierarchy embodies a "screen." We recommend thinking about this as simply "tag the outermost view/container of your screen."
-
-Here is a gently-modified example from the sample app illustrating how to assign a screen identifier:
+In SwiftUI, apply `.automationScreen(_:)` to the outermost view that represents a screen of content. This simplified example identifies the first tab's root screen.
 
 ```swift
 struct FirstTabView: View {
@@ -20,7 +18,7 @@ struct FirstTabView: View {
         NavigationStack {
             VStack {
                 Button("Push Detail") {
-                    // TODO: Something exciting
+                    showDetail()
                 }
                 .automationComponent(\FirstTabScreen.detailButton)
             }
@@ -29,25 +27,24 @@ struct FirstTabView: View {
     }
 }
 ```
->Note: The screen is assigned _inside_ the NavigationStack, since each view on the stack constitutes a screen full of content.
 
-The implementation of this works nicely in SwiftUI: AXComponentKit adds a transparent background to your view and assigns the ``AXScreen/screenIdentifier`` as its accessibility identifier. That transparent background is treated as an accessibility container to prevent compatibility issues with VoiceOver.
+> Note: Apply `.automationScreen(_:)` _inside_ `NavigationStack` when each pushed view represents a separate screen.
+
+AXComponentKit adds a transparent background to your view and assigns the ``AXScreen/screenIdentifier`` as its accessibility identifier. The background is hidden from VoiceOver so it does not introduce an extra focus stop.
 
 
 ## Component Identities
 
-The approach for assigning components to views is consistent no matter what type of component you need to assign. Examples of each type are listed below.
+### Static Components
 
-#### Static Components
-
-In this modified example from the sample project, this button is being assigned as the detailButton of the FirstTabScreen.
+The button uses the `detailButton` identifier from `FirstTabScreen`.
 
 ```swift
 struct FirstTabView: View {
     var body: some View {
         VStack {
             Button("Push Detail") {
-                // TODO: Something exciting
+                showDetail()
             }
             .automationComponent(\FirstTabScreen.detailButton)
         }
@@ -55,9 +52,9 @@ struct FirstTabView: View {
 }
 ```
 
-#### Dynamic Components
+### Dynamic Components
 
-In this modified example from the sample project, each row is uniquely identified by an integer and assigned as a row item for the SecondTabScreen. The mechanism is the same as for static components, but an additional dynamic value is required.
+Each row on `SecondTabScreen` uses its item number as the dynamic value for `rowItem`.
 
 ```swift
 struct SecondTabView: View {
@@ -73,9 +70,42 @@ struct SecondTabView: View {
 }
 ```
 
-#### Scrollview Components
+### Optional Dynamic Values
 
-Adding an additional line to the example from above, we can declare the scroll view that houses all row elements.
+This example uses an illustrative `Item` model. Each item keeps a stable `id` for SwiftUI's `List`. While `rowIndex` is `nil`, the modifier omits the row's automation identifier.
+
+```swift
+struct Item: Identifiable {
+    let id: Int
+    let title: String
+    let rowIndex: Int?
+}
+
+struct SecondTabView: View {
+    let items: [Item]
+
+    var body: some View {
+        List(items) { item in
+            Text(item.title)
+                .automationComponent(\SecondTabScreen.rowItem, value: item.rowIndex)
+        }
+    }
+}
+```
+
+### Prefixed Dynamic Components
+
+Supply a custom prefix to distinguish elements that share a component definition. The identifier takes the form `{prefix}-{componentPrefix}_{value}`.
+
+```swift
+Text("Item 3")
+    .automationComponent(\SecondTabScreen.rowItem, value: 3, prefix: "featured")
+// identifier: "featured-second-tab-dynamic-row_3"
+```
+
+### Scroll View Components
+
+Use `.automationScrollView(_:)` to identify the list containing the rows.
 
 ```swift
 struct SecondTabView: View {
@@ -91,3 +121,40 @@ struct SecondTabView: View {
     }
 }
 ```
+
+## Animation Suppression
+
+Suppressing animations can make UI tests faster and more reliable. AXComponentKit checks for the `-AXComponentKitRunnerActive` argument set by `XCUIApplication.automationLaunch()` or `XCUIApplication.automationConfigured()`. Plain launches are unaffected.
+
+### SwiftUI Apps
+
+Apply `.automationOptimized()` to your app's root view. During automation it disables SwiftUI transaction animations and calls `AXAutomation.suppressAnimationsIfNeeded()` on platforms that support UIKit.
+
+```swift
+@main
+struct MyApp: App {
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .automationOptimized()
+        }
+    }
+}
+```
+
+### UIKit and Hybrid Apps
+
+For UIKit or hybrid UIKit/SwiftUI apps, call `AXAutomation.suppressAnimationsIfNeeded()` directly from a main-actor launch method.
+
+```swift
+@MainActor
+func application(
+    _ application: UIApplication,
+    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+) -> Bool {
+    AXAutomation.suppressAnimationsIfNeeded()
+    return true
+}
+```
+
+> Note: `suppressAnimationsIfNeeded()` is `@MainActor`-isolated. From nonisolated code, use `Task { @MainActor in … }`. During automation the method disables `UIView` animations globally and sets the layer speed to `100` on each window as it becomes visible, speeding up Core Animation.

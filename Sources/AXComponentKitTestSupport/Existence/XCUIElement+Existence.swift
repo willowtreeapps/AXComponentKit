@@ -20,7 +20,7 @@ internal extension XCUIElement {
     ///         The default is 10 seconds.
     ///   - message:
     ///         Optional custom message to display as the failure description
-    ///         if the screen is not found
+    ///         if the element is not found.
     ///   - file:
     ///         The file to present an error in if a failure occurs.
     ///         The default is the filename of the test case where you call this function.
@@ -28,16 +28,16 @@ internal extension XCUIElement {
     ///         The line number to present an error on if a failure occurs.
     ///         The default is the line number of the test case where you call this function.
     /// - Returns:
-    ///     A resolved `XCUIElement` with no guarantees about its existence
+    ///     The element, guaranteed to exist when this method returns.
     func awaitingExistence(
         timeout: Measurement<UnitDuration> = .seconds(10),
         _ message: @autoclosure () -> String? = nil,
         file: StaticString = #file,
         line: UInt = #line
     ) throws -> Self {
-        if !waitForExistence(timeout: timeout.timeInterval) {
+        if !exists, !waitForExistence(timeout: timeout.timeInterval) {
             let output = message() ?? "Element not found matching identifier: \"\(identifier)\""
-            throw AXFailure(output, file: file, line: line)
+            try AXFailure.fail(output, file: file, line: line)
         }
         return self
     }

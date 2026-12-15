@@ -4,44 +4,63 @@ How to add screen models to your project
 
 ## Overview
 
-The Screen Model is a container for components that exist within "a screen full" of content. This would usually be something like a tab within your tab bar, or a single level within a navigation stack. Most of the examples for this guide reference code directly from the `AXComponentKitSample` app, which is bundled in the package repo.
+A screen model holds the components for a single screen of content, such as a tab or one level of a navigation stack. Most examples in this guide come from the `AXComponentKitSample` app in this repository.
 
 ## Creating a Model
 
-Screen models in `AXComponentKit` rely heavily on protocols. For something to be "a screen," the only requirement is that it conforms to ``AXScreen``. Additional protocols can (and should!) be created as part of your test target that allow your screen to adopt additional capabilities. More on that _here_ (link).
+Each screen model conforms to ``AXScreen``. Add protocols in your test target to share capabilities such as tab navigation across screens.
 
-Here is how we define the initial screen in our sample app, without any of its components, and without satisfying the requirements of ``AXScreen``:
+### Using the `@AXScreen` Macro
+
+Add `AXComponentKitMacroSupport` to each target that compiles the model. `@AXScreen` adds ``AXScreen`` conformance and derives `screenIdentifier` from the struct name. It separates digit runs from letters, so `Login2FA` becomes `login-2-fa` and `Screen23` becomes `screen-23`.
+
 ```swift
-struct FirstTabScreen: AXScreen {
-    // TODO: Fulfill protocol requirements
+import AXComponentKitMacroSupport
+
+@AXScreen
+struct FirstTabScreen {
+    // screenIdentifier = "first-tab-screen" (auto-generated)
 }
 ```
-> Note: ``AXScreen`` requires an `init()` initializer, which is synthesized by the compiler automatically if all properties have an initial default value. All screen models in the sample project rely on the compiler to provide this initializer.
+
+You can also supply a custom identifier if the auto-derived one doesn't suit your needs:
+
+```swift
+@AXScreen(identifier: "my-custom-screen-id")
+struct FirstTabScreen {}
+```
+
+To share models across modules, declare the struct and its components `public`, or use `package` for modules in one package. The macro gives the generated identifier the same access level. For these shared models, the macro also generates an accessible `init()` when all stored properties have defaults and the struct declares no initializer. If you write your own identifier or initializer, make it as accessible as the struct.
+
+### Manual Conformance
+
+You can conform to ``AXScreen`` directly. Provide a static `screenIdentifier` and a parameterless initializer. For internal structs whose stored properties have defaults, Swift can supply the initializer.
 
 ### Screen Identifiers
 
-From a test automation perspective, being able to ask the question "what screen is currently visible?" instead of simply "what elements are currently visible?" is quite useful. It provides clearer guarantees about the state of the app under test, and allows more descriptive diagnostic errors to surface when an expected screen doesn't show up.
+A screen identifier lets a test check which screen is visible, even when multiple screens share the same elements.
 
-To facilitate this, every screen model must provide a `screenIdentifier` that should uniquely identify that screen. As of now, these are static identifiers and there is not a mechanism for dynamic variation in the spirit of ``AXComponent``.
+Give every screen model a unique, static `screenIdentifier`. Screen identifiers do not support dynamic values the way ``AXDynamicComponent`` does.
 
-Fulfilling this requirement for our example screen looks something like this:
+Here is a manual declaration for the first tab.
+
 ```swift
 struct FirstTabScreen: AXScreen {
     static let screenIdentifier = "first-tab-screen"
 }
 ```
-> Note: There is currently no mechanism to ensure that all screens are identified uniquely, so choose a naming scheme that can scale over time!
+
+> Note: AXComponentKit does not enforce uniqueness. Choose a naming scheme that avoids collisions.
 
 ## Defining Components
 
-A screen on its own is not very useful without components! Fortunately, they are easy to add. There are a few types of components to choose from for different use cases, so we'll cover them one by one.
-
+Add component properties to a screen model for the elements your tests interact with.
 
 ### Static Components
 
-The most common component is ``AXComponent``, which allows a static identifier to be specified for a view in your app. ``AXComponent`` should be used in situations where you have an element on screen that does not get reused and does not change its identity at any point during the screen's lifecycle. For example, the countdown timer label in a timer app.
+Use ``AXComponent`` for elements with a fixed identifier that does not change or get reused during the screen's lifecycle, such as a submit button or timer label.
 
-Here is the recommended syntax for defining a button component on the example screen from above. This button is fixed in the middle of the screen and does not change:
+The first tab has a button that opens a detail screen.
 
 ```swift
 struct FirstTabScreen: AXScreen {
@@ -50,16 +69,15 @@ struct FirstTabScreen: AXScreen {
     let detailButton: AXComponent = "first-tab-screen-detail-button"
 }
 ```
-All component types take advantage of the `ExpressibleByStringLiteral` protocol, so they can be defined inline with this concise syntax. 
 
+``AXComponent``, ``AXDynamicComponent``, and ``AXScrollView`` conform to `ExpressibleByStringLiteral`, so you can declare them with string literals.
 
 ### Dynamic Components
 
-Static components don't work well for situations where identifiers should really reflect the dynamic nature of the content they're associated with. For these situations, ``AXDynamicComponent`` provides a straightforward means to dynamically construct identifiers at runtime, but in a type-safe way.
+Use ``AXDynamicComponent`` when identifiers depend on runtime data such as list rows or model IDs.
 
-A dynamic component uses the string literal provided at its declaration as a prefix for its identifier. The dynamic value is later stringified and concatenated. An example of the result is below.
+The string literal at declaration time is the identifier prefix. At runtime, AXComponentKit converts the dynamic value to a string and joins the nonempty parts with `_`.
 
-Here's an example from our sample app of a dynamic component from the Second Tab screen:
 ```swift
 struct SecondTabScreen: AXScreen {
     static let screenIdentifier = "second-tab-screen"
@@ -68,50 +86,46 @@ struct SecondTabScreen: AXScreen {
 }
 ```
 
-As you can see, `AXDynamicComponent<Value>` is generic and allows the consumer to specify what `Value` actually is. This means that dynamic components can take any type of data you want to provide them.
+`AXDynamicComponent<Value>` is generic over any ``AXIdentifierConvertible`` type.
 
-In this example, the component takes an `Int` because the identifier is derived from the index its row in the list, making each row unique in the eyes of the test runner. Generated identifiers for `rowItem` look like this at runtime:
+In this example, `Value` is `Int` so each row gets a unique identifier from its item number (`1 ... 1000` in the sample app). The first three rows have these identifiers.
+
 ```
-second-tab-dynamic-row-0
-second-tab-dynamic-row-1
-second-tab-dynamic-row-2
+second-tab-dynamic-row_1
+second-tab-dynamic-row_2
+second-tab-dynamic-row_3
 ```
 
 #### Default Types
 
-By default, ``AXDynamicComponent`` has support for Swift's signed and unsigned integer types, as well as strings. `AXComponentKit` can add support for more native types over time, but these cover most of the common use cases.
+`String`, `Substring`, `Int`, `UInt`, and the signed and unsigned 8-, 16-, 32-, and 64-bit integer types conform to ``AXIdentifierConvertible`` by default.
 
 #### Custom Types
 
-``AXDynamicComponent`` can also support identifiers that are generated based on custom types not natively supported by `AXComponentKit`. Custom types that conform to the ``AXDynamicValue`` protocol can work just as effortlessly as the default types listed above.
-
-Here is an example of a custom type being defined and used in a contrived example:
+To use a custom type as `Value`, conform it to ``AXIdentifierConvertible`` (which requires `Sendable`) and implement `automationIdentifier`. Existing 1.x types conforming to ``AXDynamicValue`` continue to work once they are `Sendable`.
 
 ```swift
-enum Animal: String {
+enum Animal: String, AXIdentifierConvertible {
     case lion
     case tiger
     case bear
-}
 
-extension Animal: AXDynamicValue {
-    var automationDynamicValue: String { 
-        self.rawValue
-    }
+    var automationIdentifier: String { rawValue }
 }
 
 struct ZooScreen: AXScreen {
-    static let screenIdentifier = "this-screen-is-a-zoo"
+    static let screenIdentifier = "zoo-screen"
 
-    let animalRow: AXDynamicComponent<Animal> = "second-tab-animal-row"
+    let animalRow: AXDynamicComponent<Animal> = "zoo-animal-row"
 }
 ```
 
-Generated identifiers for `animalRow` would look like this at runtime:
+Each case produces a distinct identifier for `animalRow`.
+
 ```
-second-tab-animal-row-lion
-second-tab-animal-row-tiger
-second-tab-animal-row-bear
+zoo-animal-row_lion
+zoo-animal-row_tiger
+zoo-animal-row_bear
 ```
 
 ### Scroll Views
@@ -119,7 +133,7 @@ second-tab-animal-row-bear
 Scroll views are a special case to enhance test reliability. When interacting with scrolling content, test runners often have to make assumptions about which scroll view they are interacting with, and where it exists on screen. Furthermore, querying for different kinds of scroll views in a generic way can be cumbersome because `XCUIElementQuery` does not consider table and collection views to be "scroll views."
 
 To address this, `AXComponentKit` prefers explicit declaration of scroll views to ensure the intended view is being scrolled while running tests. An example of this can be seen on the second tab screen:
-```
+```swift
 struct SecondTabScreen: AXScreen {
     static let screenIdentifier = "second-tab-screen"
 
@@ -127,13 +141,12 @@ struct SecondTabScreen: AXScreen {
 }
 ```
 
-`AXScrollView` is used to designate a container and for aiding in scrolling. Scroll views cannot be directly queried like other components from the test runner.
+`AXScrollView` designates a container for scrolling. Test code can also query it with `try await SecondTabScreen.element(\.table)`.
 
 ### Shared Components
 
-In many iOS Page Object Model architectures, it is common to have a `BaseScreen` class that all screen models inherit from. This provides a convenient way for shared identifiers to proliferate to all screens, but it can easily become a dumping ground for accessibility identifiers that are not _actually_ accessible on all screens all the time.
+A shared base class can expose identifiers on screens that never display those elements. Share elements through protocol composition by defining a capability protocol.
 
-To combat this, we recommend approaching shared elements through protocol composition. One can define a "Capability" that a screen model can adopt:
 ```swift
 // Declare a protocol for the new capability
 protocol BottomToolbarNavigable { }
@@ -176,9 +189,7 @@ struct ThirdScreen: ToolbarFlowScreen {
 
 ### System Components
 
-The system UI frameworks do not always provide an API for assigning accessibility identifiers to views. For example, tab bars handle their own accessibility configuration and do not allow specific identifiers to be associated with tab bar items.
-
-In order for these elements to work seamlessly in a unified API with `AXComponentKit`, we recommend treating these as capabilities (see above). For capabilities that provide access to system elements such as a tab bar, it should be preferred to build upon AXComponentKit primitives (or contribute new ones to AXComponentKit if not already present). For the tab bar example, see `AXTabBarNavigable` and `AXTabComponent` in `AXComponentKitTestSupport`. Together, these allow our sample app's test target to declare `RootTabBarNavigable`:
+Some system views offer limited control over accessibility identifiers. Model system UI as capability protocols, building on AXComponentKit primitives when available. For tab bars, `AXComponentKitTestSupport` provides `AXTabBarNavigable` and `AXTabComponent`, which the sample app's test target uses to define `RootTabBarNavigable`.
 
 ```swift
 protocol RootTabBarNavigable: AXTabBarNavigable {}
@@ -193,4 +204,5 @@ extension RootTabBarNavigable {
     }
 }
 ```
-`AXTabBarNavigable` provides a means to handle special-case navigation to these components, while `AXTabComponent` provides a means of defining what a tab component is and what destination screen that tab contains. This makes the actual lift of adding a system capability to your application code base much lower than it otherwise would've been. 
+
+Each `AXTabComponent` pairs the tab label with its destination screen. This keeps system capabilities small and reusable across screens.

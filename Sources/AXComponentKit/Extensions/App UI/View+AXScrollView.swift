@@ -4,8 +4,9 @@ public extension View {
     /// Assigns an accessibility identifier according to what is defined
     /// in the `AXScrollView` identified by the given key path.
     ///
-    /// The scrollview is treated as a container and does not override
-    /// the identities of descendent elements in the view tree.
+    /// Applies the scroll view's accessibility identifier without explicitly
+    /// grouping child elements. Add `.accessibilityElement(children: .contain)`
+    /// yourself if your view requires it.
     ///
     /// - Parameters:
     ///   - path:
@@ -16,6 +17,5 @@ public extension View {
         _ path: KeyPath<Model, AXScrollView>
     ) -> some View where Model: AXScreen {
         accessibilityIdentifier(Model()[keyPath: path].id)
-            .accessibilityElement(children: .contain)
     }
 }

@@ -3,13 +3,10 @@ import Foundation
 public extension AXScreen {
     // MARK: Static Component
 
-    /// Fetches an `AXComponent` from an instance of `Self` defined by the given keyPath.
+    /// Returns the `AXComponent` at `path`.
     ///
-    /// Generally only used for implementation details of helper functions and shouldn't be called
-    /// directly from application code or from UI tests.
-    ///
-    /// - Parameter path: keyPath to the desired component
-    /// - Returns: an  `AXComponent` that can be used for `XCUIElement` queries
+    /// - Parameter path: Key path to the component on `Self`.
+    /// - Returns: An `AXComponent` for use in `XCUIElement` queries.
     static func component(
         _ path: KeyPath<Self, AXComponent>
     ) -> AXComponent {
@@ -18,88 +15,28 @@ public extension AXScreen {
 
     // MARK: ScrollView
 
-    /// Fetches an `AXScrollView` from an instance of `Self` defined by the given keyPath.
+    /// Returns an `AXComponent` representing the `AXScrollView` at `path`.
     ///
-    /// Generally only used for implementation details of helper functions and shouldn't be called
-    /// directly from application code or from UI tests.
-    ///
-    /// - Parameter path: keyPath to the desired scrollView
-    /// - Returns: an  `AXScrollView` that can be used for `XCUIElement` queries
+    /// - Parameter path: Key path to the scroll view on `Self`.
+    /// - Returns: An `AXComponent` with the scroll view's identifier.
     static func component(
         _ path: KeyPath<Self, AXScrollView>
     ) -> AXComponent {
         .init(stringLiteral: Self()[keyPath: path].id)
     }
 
-    // MARK: AXDynamicValue
+    // MARK: Dynamic Component
 
-    /// Fetches an `AXComponent` from an instance of `Self` defined by the given keyPath.
-    /// The value should be something unique to the component, such as a row index or UUID string.
+    /// Resolves the `AXDynamicComponent` at `path` with `value`.
     ///
-    /// Generally only used for implementation details of helper functions and shouldn't be called
-    /// directly from application code or from UI tests.
-    ///
-    /// - Parameter path: keyPath to the desired dynamic component
-    /// - Parameter value: the dynamic value for which the component should resolve from
-    /// - Returns: an  `AXComponent` that can be used for `XCUIElement` queries
+    /// - Parameters:
+    ///   - path: Key path to the dynamic component on `Self`.
+    ///   - value: The unique dynamic value, such as a row index or UUID string.
+    /// - Returns: A resolved `AXComponent` for use in `XCUIElement` queries.
     static func component<Value>(
         _ path: KeyPath<Self, AXDynamicComponent<Value>>,
         value: Value
-    ) -> AXComponent where Value: AXDynamicValue {
-        Self()[keyPath: path].resolve(value)
-    }
-
-    // MARK: StringProtocol
-
-    /// Fetches an `AXComponent` from an instance of `Self` defined by the given keyPath.
-    /// The value should be something unique to the component, such as a row index or UUID string.
-    ///
-    /// Generally only used for implementation details of helper functions and shouldn't be called
-    /// directly from application code or from UI tests.
-    ///
-    /// - Parameter path: keyPath to the desired dynamic component
-    /// - Parameter value: the dynamic value for which the component should resolve from
-    /// - Returns: an  `AXComponent` that can be used for `XCUIElement` queries
-    static func component<Value>(
-        _ path: KeyPath<Self, AXDynamicComponent<Value>>,
-        value: Value
-    ) -> AXComponent where Value: StringProtocol {
-        Self()[keyPath: path].resolve(value)
-    }
-
-    // MARK: Signed Integer
-
-    /// Fetches an `AXComponent` from an instance of `Self` defined by the given keyPath.
-    /// The value should be something unique to the component, such as a row index or UUID string.
-    ///
-    /// Generally only used for implementation details of helper functions and shouldn't be called
-    /// directly from application code or from UI tests.
-    ///
-    /// - Parameter path: keyPath to the desired dynamic component
-    /// - Parameter value: the dynamic value for which the component should resolve from
-    /// - Returns: an  `AXComponent` that can be used for `XCUIElement` queries
-    static func component<Value>(
-        _ path: KeyPath<Self, AXDynamicComponent<Value>>,
-        value: Value
-    ) -> AXComponent where Value: SignedInteger {
-        Self()[keyPath: path].resolve(value)
-    }
-
-    // MARK: Unsigned Integer
-
-    /// Fetches an `AXComponent` from an instance of `Self` defined by the given keyPath.
-    /// The value should be something unique to the component, such as a row index or UUID string.
-    ///
-    /// Generally only used for implementation details of helper functions and shouldn't be called
-    /// directly from application code or from UI tests.
-    ///
-    /// - Parameter path: keyPath to the desired dynamic component
-    /// - Parameter value: the dynamic value for which the component should resolve from
-    /// - Returns: an  `AXComponent` that can be used for `XCUIElement` queries
-    static func component<Value>(
-        _ path: KeyPath<Self, AXDynamicComponent<Value>>,
-        value: Value
-    ) -> AXComponent where Value: UnsignedInteger {
+    ) -> AXComponent where Value: AXIdentifierConvertible {
         Self()[keyPath: path].resolve(value)
     }
 }

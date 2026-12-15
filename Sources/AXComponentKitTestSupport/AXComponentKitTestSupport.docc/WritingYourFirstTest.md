@@ -4,32 +4,36 @@ Writing your first UI test
 
 ## Overview
 
-There is a good amount of work involved in setting up `AXComponentKit`, but the benefits of all of that work will be obvious once you start writing tests.  You should see quickly how the safety built into the framework for both querying elements and navigating throughout the app will make your tests easier both to write as well as to maintain than approaches that rely more heavily on team norms for best practices regarding safety.
+Once your screen models and view modifiers are in place, AXComponentKit's built-in existence checks and composable navigators make UI tests shorter and easier to maintain.
 
 ### Create a Test Case
 
-Test classes are typically constructed around the screen where the tests they contain start, however, more complex screens may be represented in more than one test class with the tests in each of those classes being defined by the functionality that they are testing. The following example references a simple screen in the test app, so one test class will suffice here.  When setting up a new test class, it is helpful to override the class' `setup` method, which is called at the beginning of each test with any code required to navigate to the screen being tested in the class.
+Group tests by starting screen, or split complex screens into feature-focused test classes. Override `setUp() async throws` to launch the app and navigate to that starting screen before each test.
 
 ```swift
 @MainActor
 final class SecondTabScreenTests: XCTestCase {
-    override func setUp(completion: @escaping (Error?) -> Void) {
-        setUp(completion: completion) {
-            XCUIApplication().launch()
-            try await FirstTabScreen.navigate(toTab: \.second)
-        }
+    override func setUp() async throws {
+        XCUIApplication.automationLaunch()
+        try await FirstTabScreen.navigator.navigate(toTab: \.second)
     }
+}
 ```
 
-In this example `setup` launches the app, and because this class is for tests of `SecondTabScreen`, the app will navigate immediately from the first tab to the second.  This code only has to be written once rather than at the beginning of each test. 
+Here, `XCUIApplication.automationLaunch()` sets the runner argument and launches the app. The navigator then switches from the first tab to the second.
 
-#### Writing a Test
+### Write a Test
 
-`SecondTabScreen` contains a numbered list of rows in a `ScrollView`.  It is important to note that each of these rows has an identifier of type `AXDynamicComponent`, meaning that it has a unique identifier based on its row index. With this starting point, adding a test that taps the 4th item in a row looks like this.
+`SecondTabScreen` displays a numbered list (`1 ... 1000`). Each row uses an `AXDynamicComponent<Int>` identifier. This test taps item 3.
 
 ```swift
+@MainActor
 final class SecondTabScreenTests: XCTestCase {
-...
+    override func setUp() async throws {
+        XCUIApplication.automationLaunch()
+        try await FirstTabScreen.navigator.navigate(toTab: \.second)
+    }
+
     func testCanTapSpecificRow() async throws {
         let row = try await SecondTabScreen.element(\.rowItem, value: 3)
         row.tap()
@@ -37,8 +41,43 @@ final class SecondTabScreenTests: XCTestCase {
 }
 ```
 
->Note: This query is marked with `try` and `await` to ensure safety by waiting for the the row to exist and failing the test before the tap if it does not.  
+> Tip: Use `tap(_:value:)` to query and tap in one call.
+>
+> ```swift
+> try await SecondTabScreen.tap(\.rowItem, value: 3)
+> ```
 
-This test queries the 4th row and then taps it to navigate to a detail screen, but this logic assumes that the 4th item in the list is visible, which is not necessarily true if the view scrolls.  To reduce potential flakiness in this test that could occur as the screen grows and scales, we can make it safer by adding in the ability for the app to scroll if the element _might not be_ visible.  If the element is visible initially, it will be returned without scrolling. 
+> Note: `try await SecondTabScreen.element(\.rowItem, value: 3)` waits for the row to exist and throws before tapping if it does not appear.
 
-To address this, see how we use this example to create a custom navigator extension in <doc:CustomNavigatorOperations>
+### Query When the Value Is Unknown
+
+When the exact dynamic value is unknown at test time, use `firstElement(anyOf:)` to find the first element whose identifier starts with the component's prefix followed by `_`. This works well for lists of items returned by a server.
+
+```swift
+func testCanTapFirstRow() async throws {
+    let row = try await SecondTabScreen.firstElement(anyOf: \.rowItem)
+    row.tap()
+}
+```
+
+Or combine the query and tap into a single call:
+
+```swift
+func testCanTapFirstRow() async throws {
+    try await SecondTabScreen.tapFirst(anyOf: \.rowItem)
+}
+```
+
+Both methods wait for the element to exist before interacting with it, following the same safety guarantees as the value-based queries.
+
+If the view uses a custom prefix, supply it when querying. For example, the sample catalog marks sale items with `prefix: "sale"`.
+
+```swift
+let item = try await CatalogScreen.firstElement(anyOf: \.featuredItem, prefix: "sale")
+```
+
+### Scroll to Off-Screen Elements
+
+Querying item 3 directly assumes the row is already on screen. If it might be off-screen, scroll to the element first. The scroll helper skips scrolling when the element already exists.
+
+See <doc:CustomNavigatorOperations> to build a custom navigator operation that handles scrolling automatically.
