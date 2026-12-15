@@ -29,6 +29,13 @@ final class CatalogScreenTests: XCTestCase {
     func testFeaturedItemsExist() async throws {
         let firstItem = CatalogScreen.assumedElement(\.featuredItem, value: 1)
         XCTAssertTrue(firstItem.waitForExistence(timeout: 5))
+        let saleItem = try await CatalogScreen.firstElement(anyOf: \.featuredItem, prefix: "sale")
+        XCTAssertEqual(saleItem.identifier, "sale-catalog-featured-item_2")
+    }
+
+    func testTapFirstCategory() async throws {
+        try await CatalogScreen.tapFirst(anyOf: \.categoryCard)
+        try await CategoryDetailScreen.exists()
     }
 
     func testCanNavigateToElectronicsCategory() async throws {

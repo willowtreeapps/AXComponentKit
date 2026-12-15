@@ -17,7 +17,11 @@ struct CatalogView: View {
                                     .fill(Color.blue.opacity(0.2))
                                     .frame(width: 120, height: 80)
                                     .overlay(Text("Item \(index)"))
-                                    .automationComponent(\CatalogScreen.featuredItem, value: index)
+                                    .automationComponent(
+                                        \CatalogScreen.featuredItem,
+                                        value: index,
+                                        prefix: index.isMultiple(of: 2) ? "sale" : ""
+                                    )
                             }
                         }
                         .padding(.horizontal)
