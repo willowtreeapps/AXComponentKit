@@ -13,7 +13,7 @@ A modular, protocol-oriented UI testing framework for iOS that works in concert 
 - **`@AXScreen` macro** — optional syntactic sugar that auto-generates `screenIdentifier` from type names
 - **Swift 6 ready** — full strict concurrency compliance
 
-## Installation
+## Installing 2.0.0
 
 AXComponentKit is distributed as a Swift Package with three products:
 
@@ -27,7 +27,7 @@ dependencies: [
 |---------|---------|---------|
 | `AXComponentKit` | Screen models, components, view modifiers | App target |
 | `AXComponentKitTestSupport` | Navigators, element queries, test helpers | UI test target |
-| `AXComponentKitMacroSupport` | `@AXScreen` macro (optional, adds swift-syntax) | App target |
+| `AXComponentKitMacroSupport` | `@AXScreen` macro (optional, adds swift-syntax) | Any target that compiles macro-based screen models |
 
 ## Quick Start
 
@@ -44,6 +44,10 @@ struct LoginScreen {
     let submitButton: AXComponent = "login-submit-button"
 }
 ```
+
+If your app and tests import a shared module, declare the screen and its components `public` (or `package` within a package). For these screens, `@AXScreen` generates a matching `screenIdentifier` and an accessible `init()` when all stored properties have defaults and the struct declares no initializer. Supply your own `init()` for custom setup.
+
+Names like `Login2FA` become `login-2-fa`. Use `@AXScreen(identifier: "login")` to pin the identifier to a string literal.
 
 Without the macro:
 
@@ -141,7 +145,7 @@ override func setUp() async throws {
 }
 ```
 
-This injects a launch argument that the app-side modifier detects. In production (without the argument), both APIs are no-ops with zero runtime cost.
+This sets the `-AXComponentKitRunnerActive` launch argument. With plain `XCUIApplication().launch()`, screen and component identifiers still work and animations stay enabled.
 
 ## Dynamic Components
 
@@ -185,9 +189,18 @@ card.tap()
 
 // Or as a single call:
 try await CatalogScreen.tapFirst(anyOf: \.categoryCard)
+
+// Match the custom prefix used by the view above.
+try await CatalogScreen.tapFirst(anyOf: \.categoryCard, prefix: "featured")
 ```
 
 Custom types can conform to `AXIdentifierConvertible` (or its refinement `AXDynamicValue`) for use as dynamic values.
+
+## Upgrading from 1.x
+
+Version 2.0 raises the minimum to Swift 6, Xcode 16, and iOS 16 (or macOS 13). It also changes navigation and dynamic component APIs. See the [2.0 migration guide](MIGRATION.md) before updating an existing project.
+
+See the [changelog](CHANGELOG.md) for the full 2.0 summary.
 
 ## Capability Protocols
 
@@ -207,8 +220,8 @@ extension AXScreenNavigator where Source: DismissibleScreen {
 
 ## Documentation
 
-- [AXComponentKit](https://willowtreeapps.github.io/AXComponentKit/framework/documentation/axcomponentkit/) — app-side API reference
-- [AXComponentKitTestSupport](https://willowtreeapps.github.io/AXComponentKit/testing/documentation/axcomponentkittestsupport/) — test-side API reference
+- [Screen models](Sources/AXComponentKit/AXComponentKit.docc/ScreenModels.md) and [view integration](Sources/AXComponentKit/AXComponentKit.docc/IntegratingWithViews.md)
+- [Writing tests](Sources/AXComponentKitTestSupport/AXComponentKitTestSupport.docc/WritingYourFirstTest.md) and [navigation](Sources/AXComponentKitTestSupport/AXComponentKitTestSupport.docc/NavigatorFundamentals.md)
 
 ## Requirements
 

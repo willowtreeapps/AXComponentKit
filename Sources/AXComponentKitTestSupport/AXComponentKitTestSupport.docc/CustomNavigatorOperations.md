@@ -30,10 +30,10 @@ Every navigator operation is defined on `AXScreenNavigator` extensions, so you a
 
 ```swift
 // Full form — explicit navigator
-SecondTabScreen.Navigator().navigate(toItem: 3)
+try await SecondTabScreen.Navigator().navigate(toItem: 3)
 
 // Preferred short form — using the built-in navigator property
-SecondTabScreen.navigator.navigate(toItem: 3)
+try await SecondTabScreen.navigator.navigate(toItem: 3)
 ```
 
 Both are valid; the short form is preferred at call sites for clarity.

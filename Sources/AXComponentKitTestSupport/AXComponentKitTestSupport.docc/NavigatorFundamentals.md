@@ -50,8 +50,8 @@ extension AXScreenNavigator where Source == SecondTabScreen {
         file: StaticString = #file, /*3️⃣*/                                    
         line: UInt = #line
     ) async /*4️⃣*/ throws /*5️⃣*/ -> AXScreenNavigator<DetailScreen> {                  
-        try await navigate(file: file, line: line) /*6️⃣*/ { _ in  
-            // TODO: Interact with the app
+        try await navigate(file: file, line: line) /*6️⃣*/ { screen in
+            try await screen.tap(\.rowItem, value: index, file: file, line: line)
         }
     }
 }
@@ -60,8 +60,8 @@ extension AXScreenNavigator where Source == SecondTabScreen {
 - 1️⃣ The `@discardableResult` allows us to invoke a chain of navigators without Swift forcing us to do something with the last navigator in the chain: 
 ```swift
 let nav = SecondTabScreen.navigator
-_ = nav.navigate(toItem: 3) // No @discardableResult
-nav.navigate(toItem: 3)     // ✅
+_ = try await nav.navigate(toItem: 3) // No @discardableResult
+try await nav.navigate(toItem: 3)     // ✅
 ```
 
 - 2️⃣ The element we're going to navigate to is an `AXDynamicComponent<Int>`, so we need to know the value in order to locate the correct row and tap on it. We'll ignore this for now since we're going to focus on the actual test interactions down below.
@@ -75,7 +75,6 @@ nav.navigate(toItem: 3)     // ✅
 
 - 5️⃣ Practically all navigator operations are also capable of throwing an error when a failure occurs. This is important because test execution won't [necessarily](https://developer.apple.com/documentation/xctest/xctestcase/1496260-continueafterfailure) stop executing simply because an assertion fails at some point in your test. By throwing when an error occurs, we have an escape hatch to abort when an expected condition is not satisfied and guarantee that the test case will not continue.
 
-> Important: Due to a bug in the XCTest framework, async tests within an XCTestCase do not support `continueAfterFailure = false`. Once this bug is fixed in a future version of Xcode, AXComponentKit will likely move away from making functions throw and reduce duplicated diagnostics.
 
 
 - 6️⃣ `navigate(...)` should be present in all navigator operations because it handles the assertions around source/destination screen existence. The function returns the destination navigator when that screen appears, and Swift's implicit return values + type inference make calling the function more succinct than it would be if we wrote out everything fully:
@@ -87,8 +86,8 @@ extension AXScreenNavigator where Source == SecondTabScreen {
         file: StaticString = #file,
         line: UInt = #line
     ) async throws -> AXScreenNavigator<DetailScreen> {
-        return try await navigate(to: DetailScreen.self, file: file, line: line) { _ in
-            // TODO: Interact with the app
+        return try await navigate(to: DetailScreen.self, file: file, line: line) { screen in
+            try await screen.tap(\.rowItem, value: index, file: file, line: line)
         }
     }
 }

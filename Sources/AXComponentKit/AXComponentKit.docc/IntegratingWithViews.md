@@ -1,6 +1,6 @@
 # Integrating With Views
 
-How to integrate AXComponentKit with SwiftUI ~and UIKit~
+How to integrate AXComponentKit with SwiftUI
 
 ## Overview
 
@@ -20,7 +20,7 @@ struct FirstTabView: View {
         NavigationStack {
             VStack {
                 Button("Push Detail") {
-                    // TODO: Something exciting
+                    showDetail()
                 }
                 .automationComponent(\FirstTabScreen.detailButton)
             }
@@ -31,7 +31,7 @@ struct FirstTabView: View {
 ```
 >Note: The screen is assigned _inside_ the NavigationStack, since each view on the stack constitutes a screen full of content.
 
-The implementation of this works nicely in SwiftUI: AXComponentKit adds a transparent background to your view and assigns the ``AXScreen/screenIdentifier`` as its accessibility identifier. That transparent background is treated as an accessibility container to prevent compatibility issues with VoiceOver.
+AXComponentKit adds a transparent background to your view and assigns the ``AXScreen/screenIdentifier`` as its accessibility identifier. The background is hidden from VoiceOver so it does not introduce an extra focus stop.
 
 
 ## Component Identities
@@ -47,7 +47,7 @@ struct FirstTabView: View {
     var body: some View {
         VStack {
             Button("Push Detail") {
-                // TODO: Something exciting
+                showDetail()
             }
             .automationComponent(\FirstTabScreen.detailButton)
         }

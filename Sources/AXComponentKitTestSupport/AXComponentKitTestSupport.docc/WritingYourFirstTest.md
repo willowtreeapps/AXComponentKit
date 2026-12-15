@@ -35,7 +35,7 @@ final class SecondTabScreenTests: XCTestCase {
 }
 ```
 
-> Tip: `AXScreenModel` also provides a `tap()` convenience method that combines element querying and tapping in a single call:
+> Tip: `AXScreen` also provides a `tap()` convenience method that combines element querying and tapping in a single call:
 > ```swift
 > try await SecondTabScreen.tap(\.rowItem, value: 3)
 > ```
@@ -62,6 +62,12 @@ func testCanTapFirstRow() async throws {
 ```
 
 Both methods wait for the element to exist before interacting with it, following the same safety guarantees as the value-based queries.
+
+If the view uses a custom prefix, supply it when querying. For example, the sample catalog marks sale items with `prefix: "sale"`.
+
+```swift
+let item = try await CatalogScreen.firstElement(anyOf: \.featuredItem, prefix: "sale")
+```
 
 #### Scrolling to Off-Screen Elements
 

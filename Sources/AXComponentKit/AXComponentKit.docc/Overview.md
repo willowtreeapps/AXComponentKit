@@ -6,10 +6,11 @@ Modular UI testing framework abstraction that works in concert with XCTest
 
 AXComponentKit provides a type-safe, composable layer on top of XCTest UI automation. Rather than littering tests with raw string-based accessibility identifier lookups, AXComponentKit lets you declare your screens and their interactive components as Swift types. The test runner then uses those types to locate elements, verify screen transitions, and surface actionable errors when expectations aren't met.
 
-The framework is split into two targets:
+The package has three library products:
 
-- **AXComponentKit** — ships with your app target. Contains the `@AXScreen` macro, the `AXScreen` protocol, component types (`AXComponent`, `AXDynamicComponent`, `AXScrollView`), and view modifiers that wire components into the accessibility tree.
+- **AXComponentKit** — ships with your app target. Contains the `AXScreen` protocol, component types (`AXComponent`, `AXDynamicComponent`, `AXScrollView`), and view modifiers that wire components into the accessibility tree.
 - **AXComponentKitTestSupport** — added to your UI test target only. Contains `AXScreenNavigator`, element-querying helpers, and the composable navigation primitives.
+- **AXComponentKitMacroSupport** — optional `@AXScreen` macro. Add it to every target that compiles macro-based screen models.
 
 #### Getting Started
 
@@ -17,7 +18,7 @@ The framework is split into two targets:
 - <doc:ScreenModels>
 - <doc:IntegratingWithViews>
 
-- [Writing tests](https://jubilant-disco-651a42c5.pages.github.io/testing/documentation/axcomponentkittestsupport/)
+- [Writing tests](https://willowtreeapps.github.io/AXComponentKit/testing/documentation/axcomponentkittestsupport/)
 
 #### Adding To Your Project
 
@@ -25,6 +26,7 @@ Add AXComponentKit via Swift Package Manager. In Xcode, choose **File › Add Pa
 
 1. Add **AXComponentKit** to your app target.
 2. Add **AXComponentKitTestSupport** to your UI test target only — never to the app target, as it links against XCTest.
+3. If you use `@AXScreen`, add **AXComponentKitMacroSupport** to each target that compiles those models.
 
 Or, in your `Package.swift`:
 
@@ -35,11 +37,11 @@ dependencies: [
 targets: [
     .target(
         name: "MyApp",
-        dependencies: ["AXComponentKit"]
+        dependencies: ["AXComponentKit", "AXComponentKitMacroSupport"]
     ),
     .testTarget(
         name: "MyAppUITests",
-        dependencies: ["AXComponentKitTestSupport"]
+        dependencies: ["AXComponentKitTestSupport", "AXComponentKitMacroSupport"]
     ),
 ]
 ```

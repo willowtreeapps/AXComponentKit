@@ -8,13 +8,15 @@ The Screen Model is a container for components that exist within "a screen full"
 
 ## Creating a Model
 
-Screen models in `AXComponentKit` rely heavily on protocols. For something to be "a screen," the only requirement is that it conforms to ``AXScreen``. Additional protocols can (and should!) be created as part of your test target that allow your screen to adopt additional capabilities. More on that _here_ (link).
+Each screen model conforms to ``AXScreen``. Add protocols in your test target to share capabilities such as tab navigation across screens.
 
 ### Using the `@AXScreen` Macro
 
-The recommended way to declare a screen model is with the `@AXScreen` macro. It synthesizes the ``AXScreen`` conformance and a `screenIdentifier` automatically by converting your struct name from PascalCase to kebab-case:
+Add `AXComponentKitMacroSupport` to each target that compiles the model. The `@AXScreen` macro adds the ``AXScreen`` conformance and derives a `screenIdentifier` from the struct name. It groups consecutive digits, so `Login2FA` becomes `login-2-fa`.
 
 ```swift
+import AXComponentKitMacroSupport
+
 @AXScreen
 struct FirstTabScreen {
     // screenIdentifier = "first-tab-screen" (auto-generated)
@@ -28,19 +30,11 @@ You can also supply a custom identifier if the auto-derived one doesn't suit you
 struct FirstTabScreen {}
 ```
 
-> Note: `@AXScreen` can only be applied to a `struct`. If you need class-based semantics, conform to ``AXScreen`` manually.
+To share models across modules, declare the struct and its components `public`, or use `package` for modules in one package. The macro gives the generated identifier the same access level. For these shared models, the macro also generates an accessible `init()` when all stored properties have defaults and the struct declares no initializer. If you write your own identifier or initializer, make it as accessible as the struct.
 
 ### Manual Conformance
 
-If you prefer not to use the macro, you can conform to ``AXScreen`` directly. Here is how we define the initial screen in our sample app without any of its components:
-
-```swift
-struct FirstTabScreen: AXScreen {
-    // TODO: Fulfill protocol requirements
-}
-```
-
-> Note: ``AXScreen`` requires an `init()` initializer, which is synthesized by the compiler automatically if all properties have an initial default value. All screen models in the sample project rely on the compiler to provide this initializer.
+You can conform to ``AXScreen`` directly. Provide a static `screenIdentifier` and a parameterless initializer. For internal structs whose stored properties have defaults, Swift can supply the initializer.
 
 ### Screen Identifiers
 
@@ -96,9 +90,9 @@ As you can see, `AXDynamicComponent<Value>` is generic and allows the consumer t
 
 In this example, the component takes an `Int` because the identifier is derived from the index its row in the list, making each row unique in the eyes of the test runner. Generated identifiers for `rowItem` look like this at runtime:
 ```
-second-tab-dynamic-row-0
-second-tab-dynamic-row-1
-second-tab-dynamic-row-2
+second-tab-dynamic-row_0
+second-tab-dynamic-row_1
+second-tab-dynamic-row_2
 ```
 
 #### Default Types
@@ -133,9 +127,9 @@ struct ZooScreen: AXScreen {
 
 Generated identifiers for `animalRow` would look like this at runtime:
 ```
-second-tab-animal-row-lion
-second-tab-animal-row-tiger
-second-tab-animal-row-bear
+second-tab-animal-row_lion
+second-tab-animal-row_tiger
+second-tab-animal-row_bear
 ```
 
 ### Scroll Views
@@ -151,7 +145,7 @@ struct SecondTabScreen: AXScreen {
 }
 ```
 
-`AXScrollView` is used to designate a container and for aiding in scrolling. Scroll views cannot be directly queried like other components from the test runner.
+`AXScrollView` designates a container for scrolling. Test code can also query it with `try await SecondTabScreen.element(\.table)`.
 
 ### Shared Components
 
