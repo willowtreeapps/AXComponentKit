@@ -12,7 +12,7 @@ struct ItemDetailView: View {
             Section {
                 Text("Item \(itemIndex) — \(category.displayName)")
                     .automationComponent(\ItemDetailScreen.titleLabel)
-                Text("This is a detailed description of item \(itemIndex) in the \(category.displayName) category.")
+                Text("Details for item \(itemIndex) in \(category.displayName).")
                     .automationComponent(\ItemDetailScreen.descriptionLabel)
             }
 
