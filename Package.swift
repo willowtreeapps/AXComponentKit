@@ -46,11 +46,21 @@ let package = Package(
                 "AXComponentKitMacros",
             ]
         ),
+        .target(
+            name: "ScreenFixtures",
+            dependencies: ["AXComponentKitMacroSupport"],
+            path: "Tests/ScreenFixtures"
+        ),
+        .testTarget(
+            name: "AXComponentKitTests",
+            dependencies: ["AXComponentKit", "ScreenFixtures"]
+        ),
         .testTarget(
             name: "AXComponentKitMacrosTests",
             dependencies: [
                 "AXComponentKitMacros",
-                .product(name: "SwiftSyntaxMacrosTestSupport", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
             ]
         ),
     ]

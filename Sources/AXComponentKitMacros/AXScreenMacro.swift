@@ -15,20 +15,31 @@ public struct AXScreenMacro: MemberMacro, ExtensionMacro {
             throw AXScreenMacroError.notAStruct
         }
 
-        let hasExistingIdentifier = declaration.memberBlock.members.contains { member in
-            guard let varDecl = member.decl.as(VariableDeclSyntax.self) else { return false }
+        let access = structDecl.modifiers.first {
+            $0.name.text == "public" || $0.name.text == "package"
+        }.map { $0.name.text + " " } ?? ""
+        let members = declaration.memberBlock.members
+        let variables = members.compactMap { $0.decl.as(VariableDeclSyntax.self) }
+        let hasExistingIdentifier = variables.contains { varDecl in
+            guard varDecl.modifiers.contains(where: { $0.name.text == "static" }) else { return false }
             return varDecl.bindings.contains { binding in
                 binding.pattern.as(IdentifierPatternSyntax.self)?.identifier.text == "screenIdentifier"
             }
         }
-        guard !hasExistingIdentifier else { return [] }
+        var generated: [DeclSyntax] = []
+        if !hasExistingIdentifier {
+            let identifier = extractIdentifier(from: node) ?? pascalCaseToKebabCase(structDecl.name.text)
+            generated.append("\(raw: access)static let screenIdentifier = \(literal: identifier)")
+        }
 
-        let typeName = structDecl.name.trimmedDescription
-        let identifier = extractIdentifier(from: node) ?? pascalCaseToKebabCase(typeName)
-
-        return [
-            "static let screenIdentifier = \(literal: identifier)"
-        ]
+        // Swift's implicit initializer is at most internal. Only widen it for shared
+        // screens whose stored properties can all be initialized without arguments.
+        if !access.isEmpty,
+           !members.contains(where: { $0.decl.is(InitializerDeclSyntax.self) }),
+           variables.allSatisfy(canInitializeByDefault) {
+            generated.append("\(raw: access)init() {}")
+        }
+        return generated
     }
 
     // MARK: - ExtensionMacro
@@ -40,10 +51,8 @@ public struct AXScreenMacro: MemberMacro, ExtensionMacro {
         conformingTo protocols: [TypeSyntax],
         in context: some MacroExpansionContext
     ) throws -> [ExtensionDeclSyntax] {
-        guard declaration.as(StructDeclSyntax.self) != nil else {
-            throw AXScreenMacroError.notAStruct
-        }
-        guard !protocols.isEmpty else { return [] }
+        // The member expansion reports the diagnostic for non-struct declarations.
+        guard declaration.is(StructDeclSyntax.self), !protocols.isEmpty else { return [] }
 
         let extensionDecl: DeclSyntax = "extension \(type.trimmed): AXScreen {}"
         guard let ext = extensionDecl.as(ExtensionDeclSyntax.self) else {
@@ -53,6 +62,19 @@ public struct AXScreenMacro: MemberMacro, ExtensionMacro {
     }
 
     // MARK: - Helpers
+
+    private static func canInitializeByDefault(_ variable: VariableDeclSyntax) -> Bool {
+        if variable.modifiers.contains(where: { $0.name.text == "static" }) { return true }
+        return variable.bindings.allSatisfy { binding in
+            if binding.initializer != nil { return true }
+            switch binding.accessorBlock?.accessors {
+            case .getter: return true
+            case .accessors(let accessors):
+                return accessors.contains { $0.accessorSpecifier.text == "get" }
+            default: return false
+            }
+        }
+    }
 
     /// Extracts a custom identifier string from `@AXScreen(identifier: "custom-id")`, if present.
     private static func extractIdentifier(from node: AttributeSyntax) -> String? {
@@ -72,25 +94,17 @@ public struct AXScreenMacro: MemberMacro, ExtensionMacro {
 
     /// Converts a PascalCase name to kebab-case.
     ///
-    /// Algorithm:
-    /// - Insert a hyphen before each uppercase letter that follows a lowercase letter.
-    /// - Insert a hyphen before an uppercase letter that is followed by a lowercase letter
-    ///   (handles acronyms like "UIKit" -> "ui-kit").
-    /// - Lowercase everything.
+    /// Keep runs of digits and acronyms together, as in "Login2FA" → "login-2-fa".
     static func pascalCaseToKebabCase(_ name: String) -> String {
         let characters = Array(name)
         var result = ""
 
         for (index, char) in characters.enumerated() {
-            if char.isUppercase {
-                let previousIsLower = index > 0 && characters[index - 1].isLowercase
+            if index > 0 {
+                let previous = characters[index - 1]
+                let digitBoundary = (previous.isLetter && char.isNumber) || (previous.isNumber && char.isLetter)
                 let nextIsLower = index + 1 < characters.count && characters[index + 1].isLowercase
-
-                if previousIsLower {
-                    // e.g., "tS" in "FirstScreen" -> "t-s"
-                    result.append("-")
-                } else if nextIsLower && index > 0 {
-                    // e.g., "IK" followed by "it" in "UIKit" -> "...-ki"
+                if digitBoundary || (char.isUppercase && (previous.isLowercase || nextIsLower)) {
                     result.append("-")
                 }
             }

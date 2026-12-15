@@ -1,12 +1,26 @@
-import SwiftSyntaxMacros
-import SwiftSyntaxMacrosTestSupport
+import SwiftSyntaxMacroExpansion
+import SwiftSyntaxMacrosGenericTestSupport
 import Testing
 
 @testable import AXComponentKitMacros
 
-private let testMacros: [String: Macro.Type] = [
-    "AXScreen": AXScreenMacro.self,
-]
+// SwiftSyntax's XCTest wrapper reports mismatches as warnings under Swift Testing.
+private func checkExpansion(
+    _ source: String,
+    expandedSource: String,
+    diagnostics: [DiagnosticSpec] = [],
+    alreadyConforms: Bool = false,
+    sourceLocation: SourceLocation = #_sourceLocation
+) {
+    let spec = MacroSpec(type: AXScreenMacro.self, conformances: alreadyConforms ? [] : ["AXScreen"])
+    assertMacroExpansion(
+        source,
+        expandedSource: expandedSource,
+        diagnostics: diagnostics,
+        macroSpecs: ["AXScreen": spec],
+        failureHandler: { Issue.record(Comment(rawValue: $0.message), sourceLocation: sourceLocation) }
+    )
+}
 
 // MARK: - pascalCaseToKebabCase
 
@@ -46,6 +60,16 @@ struct PascalCaseToKebabCaseTests {
     func alreadyLowercase() {
         #expect(AXScreenMacro.pascalCaseToKebabCase("settings") == "settings")
     }
+
+    @Test(arguments: [
+        ("Login2FA", "login-2-fa"),
+        ("Screen23", "screen-23"),
+        ("V2beta", "v-2-beta"),
+        ("HTTP2Server", "http-2-server"),
+    ])
+    func digitBoundaries(name: String, expected: String) {
+        #expect(AXScreenMacro.pascalCaseToKebabCase(name) == expected)
+    }
 }
 
 // MARK: - Macro expansion
@@ -54,7 +78,7 @@ struct PascalCaseToKebabCaseTests {
 struct AXScreenMacroExpansionTests {
     @Test("Generates screenIdentifier and AXScreen conformance")
     func basicExpansion() {
-        assertMacroExpansion(
+        checkExpansion(
             """
             @AXScreen
             struct LoginScreen {
@@ -70,14 +94,13 @@ struct AXScreenMacroExpansionTests {
 
             extension LoginScreen: AXScreen {
             }
-            """,
-            macros: testMacros
+            """
         )
     }
 
     @Test("Uses custom identifier when provided")
     func customIdentifier() {
-        assertMacroExpansion(
+        checkExpansion(
             """
             @AXScreen(identifier: "my-custom-id")
             struct LoginScreen {
@@ -91,14 +114,13 @@ struct AXScreenMacroExpansionTests {
 
             extension LoginScreen: AXScreen {
             }
-            """,
-            macros: testMacros
+            """
         )
     }
 
     @Test("Falls back to derived name for interpolated identifier")
     func interpolatedIdentifierFallback() {
-        assertMacroExpansion(
+        checkExpansion(
             #"""
             @AXScreen(identifier: "foo\(bar)")
             struct LoginScreen {
@@ -112,14 +134,13 @@ struct AXScreenMacroExpansionTests {
 
             extension LoginScreen: AXScreen {
             }
-            """#,
-            macros: testMacros
+            """#
         )
     }
 
     @Test("Skips screenIdentifier when already declared")
     func existingScreenIdentifier() {
-        assertMacroExpansion(
+        checkExpansion(
             """
             @AXScreen
             struct LoginScreen {
@@ -133,14 +154,13 @@ struct AXScreenMacroExpansionTests {
 
             extension LoginScreen: AXScreen {
             }
-            """,
-            macros: testMacros
+            """
         )
     }
 
     @Test("Skips conformance when type already conforms")
     func existingConformance() {
-        assertMacroExpansion(
+        checkExpansion(
             """
             @AXScreen
             struct LoginScreen: AXScreen {
@@ -152,13 +172,35 @@ struct AXScreenMacroExpansionTests {
                 static let screenIdentifier = "login-screen"
             }
             """,
-            macros: testMacros
+            alreadyConforms: true
+        )
+    }
+
+    @Test("Does not synthesize an initializer for uninitialized storage")
+    func requiredProperty() {
+        checkExpansion(
+            """
+            @AXScreen
+            public struct LoginScreen {
+                public let field: AXComponent
+            }
+            """,
+            expandedSource: """
+            public struct LoginScreen {
+                public let field: AXComponent
+
+                public static let screenIdentifier = "login-screen"
+            }
+
+            extension LoginScreen: AXScreen {
+            }
+            """
         )
     }
 
     @Test("Errors when applied to a class")
     func errorOnClass() {
-        assertMacroExpansion(
+        checkExpansion(
             """
             @AXScreen
             class LoginScreen {
@@ -170,8 +212,7 @@ struct AXScreenMacroExpansionTests {
             """,
             diagnostics: [
                 DiagnosticSpec(message: "@AXScreen can only be applied to a struct", line: 1, column: 1),
-            ],
-            macros: testMacros
+            ]
         )
     }
 }
