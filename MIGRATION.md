@@ -39,3 +39,5 @@
    Add `.automationOptimized()` at a SwiftUI root view, or call `AXAutomation.suppressAnimationsIfNeeded()` on the main actor in a UIKit app. Both respond to the launch argument set by `automationLaunch()`. Plain `XCUIApplication().launch()` still exposes screen and component identifiers without suppressing animations.
 
 6. Handle an optional static `AXComponent` before applying `.automationComponent(_:)`; that overload now takes a nonoptional component. Optional dynamic values remain supported through `.automationComponent(keyPath, value: optionalValue)`, which applies no identifier when the value is `nil`. If a scroll view relied on `.automationScrollView(...)` to set `.accessibilityElement(children: .contain)`, add that modifier explicitly.
+
+7. Let failed lookups and navigation errors propagate from your throwing test when they should fail it. The error message includes the caller’s file and line. Catching the error or using `try?` handles it without recording a separate XCTest failure.

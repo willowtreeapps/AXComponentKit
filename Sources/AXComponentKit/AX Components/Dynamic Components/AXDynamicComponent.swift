@@ -20,6 +20,11 @@ public struct AXDynamicComponent<Value: AXIdentifierConvertible>: ExpressibleByS
         prefix = value
     }
 
+    /// Shared by SwiftUI writers and first-match queries.
+    package func identifierPrefix(adding customPrefix: String) -> String {
+        [customPrefix, prefix].filter { !$0.isEmpty }.joined(separator: "-")
+    }
+
     /// Resolves an `AXComponent` by combining the existing prefix
     /// with the provided suffix.
     ///

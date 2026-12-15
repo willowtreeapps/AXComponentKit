@@ -194,6 +194,8 @@ try await CatalogScreen.tapFirst(anyOf: \.categoryCard)
 try await CatalogScreen.tapFirst(anyOf: \.categoryCard, prefix: "featured")
 ```
 
+First-match queries include the underscore separating the component name and value. A query for `card` matches `card_1` and skips `card-detail_1`. Use a nonempty prefix for first-match queries. If the component and custom prefixes are both empty, the query throws. Use an exact lookup for a value that resolves to an identifier without a separator.
+
 Custom types can conform to `AXIdentifierConvertible` (or its refinement `AXDynamicValue`) for use as dynamic values.
 
 ## Upgrading from 1.x

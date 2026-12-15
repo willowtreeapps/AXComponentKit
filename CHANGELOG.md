@@ -16,6 +16,7 @@
 - Optional `@AXScreen` macro with derived or custom screen identifiers, provided by the new `AXComponentKitMacroSupport` product. Shared screens can get a generated public or package `screenIdentifier` and `init()` when properties have defaults and there is no custom initializer.
 - Optional dynamic values, custom prefixes, and first-match dynamic element queries and taps.
 - `automationOptimized()` and `XCUIApplication.automationLaunch()` to suppress animations during AXComponentKit test runs.
-- Updated scroll gestures and test failure reporting. Screen markers remain hidden from VoiceOver.
+- Updated scroll gestures. Screen markers remain hidden from VoiceOver.
+- Failed lookups and navigation throw errors with the caller’s file and line. XCTest reports uncaught errors once. Catching an error allows recovery without a separate test failure.
 
 See [MIGRATION.md](MIGRATION.md) for update examples.

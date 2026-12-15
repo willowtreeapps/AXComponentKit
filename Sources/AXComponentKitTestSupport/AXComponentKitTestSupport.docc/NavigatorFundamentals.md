@@ -66,8 +66,7 @@ try await nav.navigate(toItem: 3)     // ✅
 
 - 2️⃣ The element we're going to navigate to is an `AXDynamicComponent<Int>`, so we need to know the value in order to locate the correct row and tap on it. We'll ignore this for now since we're going to focus on the actual test interactions down below.
 
-- 3️⃣ AXComponentKit has `file` and `line` parameters tacked onto nearly every function. We recommend you pay it forward and keep these in your functions as well. When an `XCTFail` or assertion occurs down deeper in the framework, these ensure that the correct file and line number are reported as the source of failure. 
-    ![An example of a failure being reported at the call site](failure.png)
+- 3️⃣ Forward `file` and `line` to include the original caller’s location in the error message. XCTest records an error that escapes a throwing test. You can catch it to recover from an expected missing element.
 
 - 4️⃣ Practically all navigator operations are `async` in nature because they wait for the source/destination screens to exist, and for elements to become available. Since those tasks are asynchronous, all of our navigation operations that use then must also be asynchronous. In practice, this makes for cleaner code in test cases because it becomes much clearer _which_ operations are going to involve the passage of time.
 

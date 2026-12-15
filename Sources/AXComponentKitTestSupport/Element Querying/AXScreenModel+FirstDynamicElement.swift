@@ -2,6 +2,17 @@ import AXComponentKit
 import Foundation
 import XCTest
 
+extension AXDynamicComponent {
+    func firstMatchPredicate(prefix: String, file: StaticString, line: UInt) throws -> NSPredicate {
+        let name = identifierPrefix(adding: prefix)
+        guard !name.isEmpty else {
+            try AXFailure.fail("First-match queries require a nonempty identifier prefix.", file: file, line: line)
+        }
+        // Match card_1 without also matching card, card-detail_1 or cardholder_1.
+        return NSPredicate(format: "identifier BEGINSWITH %@", name + "_")
+    }
+}
+
 @MainActor
 public extension AXScreen {
     /// Returns the first element whose accessibility identifier begins with the dynamic
@@ -38,14 +49,7 @@ public extension AXScreen {
         file: StaticString = #file,
         line: UInt = #line
     ) async throws -> XCUIElement where Value: AXIdentifierConvertible {
-        let prefix = Self()[keyPath: path].prefix
-        let predicate = NSPredicate(format: "identifier BEGINSWITH %@", prefix)
-        let element = XCUIApplication()
-            .descendants(matching: .any)
-            .matching(predicate)
-            .firstMatch
-        let message = "No element found with identifier beginning with: \"\(prefix)\""
-        return try element.awaitingExistence(timeout: timeout, message, file: file, line: line)
+        try await firstElement(anyOf: path, prefix: "", timeout: timeout, file: file, line: line)
     }
 
     /// Taps the first element whose accessibility identifier begins with the dynamic
@@ -120,13 +124,12 @@ public extension AXScreen {
         line: UInt = #line
     ) async throws -> XCUIElement where Value: AXIdentifierConvertible {
         let component = Self()[keyPath: path]
-        let prefixedName = [prefix, component.prefix].filter { !$0.isEmpty }.joined(separator: "-")
-        let predicate = NSPredicate(format: "identifier BEGINSWITH %@", prefixedName)
+        let predicate = try component.firstMatchPredicate(prefix: prefix, file: file, line: line)
         let element = XCUIApplication()
             .descendants(matching: .any)
             .matching(predicate)
             .firstMatch
-        let message = "No element found with identifier beginning with: \"\(prefixedName)\""
+        let message = "No element found with identifier beginning with: \"\(component.identifierPrefix(adding: prefix))_\""
         return try element.awaitingExistence(timeout: timeout, message, file: file, line: line)
     }
 

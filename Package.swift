@@ -53,7 +53,7 @@ let package = Package(
         ),
         .testTarget(
             name: "AXComponentKitTests",
-            dependencies: ["AXComponentKit", "ScreenFixtures"]
+            dependencies: ["AXComponentKit", "AXComponentKitTestSupport", "ScreenFixtures"]
         ),
         .testTarget(
             name: "AXComponentKitMacrosTests",

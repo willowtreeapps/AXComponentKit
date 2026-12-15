@@ -67,7 +67,7 @@ public extension View {
         prefix: String
     ) -> some View where Model: AXScreen, Value: AXIdentifierConvertible {
         let component = Model()[keyPath: path]
-        let prefixedName = [prefix, component.prefix].filter { !$0.isEmpty }.joined(separator: "-")
+        let prefixedName = component.identifierPrefix(adding: prefix)
         return accessibilityIdentifier("\(prefixedName)_\(value.automationIdentifier)")
     }
 
